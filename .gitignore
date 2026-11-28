@@ -1,0 +1,12 @@
+build
+build-*
+.dev
+.cache
+
+*.exe
+*.pdb
+*.a
+*.lib
+*.dll
+*.obj
+*.o
