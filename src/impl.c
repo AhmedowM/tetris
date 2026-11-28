@@ -143,12 +143,12 @@ void freeBoard(Board *board) {
     free(board->cells);
 }
 
-PlacementState canPlaceBlock(Board board, Block block) {
+PlacementState canPlaceBlock(Board* board, Block* block) {
     for (int i = 0; i < BLOCK_SIZE; i++) {
         for (int j = 0; j < BLOCK_SIZE; j++) {
-            if (block.box[i][j]) {
-                int x = block.x + j;
-                int y = block.y + i;
+            if (block->box[i][j]) {
+                int x = block->x + j;
+                int y = block->y + i;
 
                 // Check if the position is out of bounds
                 if (x < 0 || x >= BOARD_WIDTH || y < 0 || y >= BOARD_HEIGHT) {
@@ -156,7 +156,7 @@ PlacementState canPlaceBlock(Board board, Block block) {
                 }
 
                 // Check if the cell is already occupied
-                if (board.cells[y][x].occupied) {
+                if (board->cells[y][x].occupied) {
                     return PLACEMENT_COLLISION;
                 }
             }
@@ -165,12 +165,12 @@ PlacementState canPlaceBlock(Board board, Block block) {
     return PLACEMENT_OK;
 }
 
-void placeBlock(Board board, Block block) {
-    board.currentBlock = block;
+void placeBlock(Board* board, Block* block) {
+    board->currentBlock = *block;
 }
 
-PlacementState tryMoveCurrentBlock(Board board, Direction direction) {
-    Block movedBlock = board.currentBlock;
+PlacementState tryMoveCurrentBlock(Board* board, Direction direction) {
+    Block movedBlock = board->currentBlock;
 
     switch (direction) {
         case DIRECTION_LEFT:
@@ -184,11 +184,15 @@ PlacementState tryMoveCurrentBlock(Board board, Direction direction) {
             break;
     }
 
-    return canPlaceBlock(board, movedBlock);
+    PlacementState state = canPlaceBlock(board, &movedBlock);
+    if (state == PLACEMENT_OK) {
+        board->currentBlock = movedBlock;
+    }
+    return state;
 }
 
-PlacementState tryRotateCurrentBlock(Board board, bool clockwise) {
-    Block rotatedBlock = board.currentBlock;
+PlacementState tryRotateCurrentBlock(Board* board, bool clockwise) {
+    Block rotatedBlock = board->currentBlock;
 
     // Rotate the block
     if (clockwise) {
@@ -199,23 +203,27 @@ PlacementState tryRotateCurrentBlock(Board board, bool clockwise) {
 
     updateBlockBox(&rotatedBlock);
 
-    return canPlaceBlock(board, rotatedBlock);
+    PlacementState state = canPlaceBlock(board, &rotatedBlock);
+    if (state == PLACEMENT_OK) {
+        board->currentBlock = rotatedBlock;
+    }
+    return state;
 }
 
-void commitCurrentBlock(Board board) {
+void commitCurrentBlock(Board* board) {
     for (int i = 0; i < BLOCK_SIZE; i++) {
         for (int j = 0; j < BLOCK_SIZE; j++) {
-            if (board.currentBlock.box[i][j]) {
-                int x = board.currentBlock.x + j;
-                int y = board.currentBlock.y + i;
+            if (board->currentBlock.box[i][j]) {
+                int x = board->currentBlock.x + j;
+                int y = board->currentBlock.y + i;
 
                 // Ensure the position is within bounds before committing
                 if (x >= 0 && x < BOARD_WIDTH && y >= 0 && y < BOARD_HEIGHT) {
-                    board.cells[y][x].occupied = true;
-                    board.cells[y][x].color = board.currentBlock.color;
+                    board->cells[y][x].occupied = true;
+                    board->cells[y][x].color = board->currentBlock.color;
                 }
             }
         }
     }
-    board.currentBlock = (Block){0}; // Reset current block after committing
+    board->currentBlock = (Block){0}; // Reset current block after committing
 }

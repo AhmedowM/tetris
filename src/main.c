@@ -3,6 +3,25 @@
 
 #include <raylib.h>
 
+BlockColor getRandomBlockColor() {
+    return (BlockColor)(GetRandomValue(1, 7)); // Random value between 1 and 7
+}
+
+BlockType getRandomBlockType() {
+    return (BlockType)(GetRandomValue(0, 6)); // Random value between 0 and 6
+}
+
+Block createRandomBlock() {
+    Block block;
+    block.type = getRandomBlockType();
+    block.color = getRandomBlockColor();
+    block.rotation = ROTATION_UP;
+    block.x = (BOARD_WIDTH / 2) - 2; // Center the block horizontally
+    block.y = 0; // Start at the top of the board
+    updateBlockBox(&block);
+    return block;
+}
+
 typedef struct {
     Board board;
     int score;
@@ -44,29 +63,11 @@ Color mapBlockColor(BlockColor color) {
     }
 }
 
-BlockColor getRandomBlockColor() {
-    return (BlockColor)(GetRandomValue(1, 7)); // Random value between 1 and 7
-}
-
-BlockType getRandomBlockType() {
-    return (BlockType)(GetRandomValue(0, 6)); // Random value between 0 and 6
-}
-
-Block createRandomBlock() {
-    Block block;
-    block.type = getRandomBlockType();
-    block.color = getRandomBlockColor();
-    block.rotation = ROTATION_UP;
-    block.x = (BOARD_WIDTH / 2) - 2; // Center the block horizontally
-    block.y = 0; // Start at the top of the board
-    updateBlockBox(&block);
-    return block;
-}
-
 int main() {
     while (true) {
         Game game;
         initGame(&game);
+        game.board.currentBlock = createRandomBlock();
 
         // Main game loop
         while (!isGameOver(&game)) {

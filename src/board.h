@@ -31,14 +31,14 @@ void freeBoard(Board *board);
  * @param block The block to check for placement.
  * @returns The state of the placement.
  */
-PlacementState canPlaceBlock(Board board, Block block);
+PlacementState canPlaceBlock(Board* board, Block* block);
 
 /**
  * Places a block temporarily on the board at its current position and rotation.
  * @param board The game board to place the block on.
  * @param block The block to place.
  */
-void placeBlock(Board board, Block block);
+void placeBlock(Board* board, Block* block);
 
 /**
     * Moves the block in the specified direction (left, right, or down).
@@ -47,7 +47,7 @@ void placeBlock(Board board, Block block);
     * @param direction The direction to move the block.
     * @returns The new placement state after moving.
  */
-PlacementState tryMoveCurrentBlock(Board board, Direction direction);
+PlacementState tryMoveCurrentBlock(Board* board, Direction direction);
 
 /**
     * Rotates the block in the specified direction (left or right).
@@ -56,12 +56,12 @@ PlacementState tryMoveCurrentBlock(Board board, Direction direction);
     * @param clockwise True to rotate clockwise, false to rotate counter-clockwise.
     * @returns The new placement state after rotation.
  */
-PlacementState tryRotateCurrentBlock(Board board, bool clockwise);
+PlacementState tryRotateCurrentBlock(Board* board, bool clockwise);
 
 /**
     * Commits the placement of a block to the board.
     * @param board The game board to commit the block to.
  */
-void commitCurrentBlock(Board board);
+void commitCurrentBlock(Board* board);
 
 #endif //TETRIS_BOARD_H
