@@ -3,13 +3,16 @@ cmake_minimum_required(VERSION 3.23)
 project(tetris VERSION 0.1.0 LANGUAGES C)
 
 include(FetchContent)
-include(CTest)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+option(TETRIS_BUILD_TESTS "Build the tetris test suite" OFF)
+
 set(BUILD_EXAMPLES OFF CACHE BOOL "Build raylib examples" FORCE)
+
+# ---- Third-party dependencies -------------------------------------------------
 
 FetchContent_Declare(
     raylib
@@ -19,9 +22,31 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
-# Silence warnings coming from third-party targets (raylib and its bundled glfw);
-# they are out of our control and should not be treated as our build's responsibility.
-foreach(dep raylib glfw glfw_objlib)
+FetchContent_Declare(
+    pcg_c_basic
+    GIT_REPOSITORY https://github.com/imneme/pcg-c-basic.git
+    GIT_TAG master
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(pcg_c_basic)
+
+add_library(pcg_c_basic STATIC ${pcg_c_basic_SOURCE_DIR}/pcg_basic.c)
+target_include_directories(pcg_c_basic PUBLIC ${pcg_c_basic_SOURCE_DIR})
+
+# ---- Warning policy -----------------------------------------------------------
+
+# Our own code: strict C11 with warnings as errors.
+function(tetris_set_warnings target)
+    set_target_properties(${target} PROPERTIES C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /WX)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
+    endif()
+endfunction()
+
+# Third-party code we do not control: silence warnings.
+foreach(dep raylib glfw glfw_objlib pcg_c_basic)
     if(TARGET ${dep})
         if(MSVC)
             target_compile_options(${dep} PRIVATE /w)
@@ -31,16 +56,25 @@ foreach(dep raylib glfw glfw_objlib)
     endif()
 endforeach()
 
+# ---- Game logic (raylib-free, reusable by any frontend) -----------------------
+
+add_library(tetris_core STATIC src/impl.c)
+target_include_directories(tetris_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(tetris_core PUBLIC pcg_c_basic)
+tetris_set_warnings(tetris_core)
+
+# ---- raylib frontend ----------------------------------------------------------
+
 add_executable(tetris
-    src/game.c
-    src/impl.c
+    src/raylib_impl.c
     src/main.c
 )
+target_link_libraries(tetris PRIVATE tetris_core raylib)
+tetris_set_warnings(tetris)
 
-target_link_libraries(tetris PRIVATE raylib)
+# ---- Tests --------------------------------------------------------------------
 
-if(MSVC)
-    target_compile_options(tetris PRIVATE /W4 /WX)
-else()
-    target_compile_options(tetris PRIVATE -Wall -Wextra -Werror)
+if(TETRIS_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
 endif()

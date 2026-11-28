@@ -15,6 +15,9 @@ typedef enum {
     L_BLOCK
 } BlockType;
 
+/**
+    * A 4x4 boolean array representing the shape of a Tetris block.
+*/
 typedef bool BlockBox[4][4];
 
 /**
@@ -35,5 +38,12 @@ typedef struct {
     * @param block The block to update.
     */
 void updateBlockBox(Block *block);
+
+/**
+ * Returns the size of the block's bounding box.
+ * @param block The block to check.
+ * @returns The size of the block's bounding box.
+ */
+int getBlockSize(const Block *block);
 
 #endif //TETRIS_BLOCK_H

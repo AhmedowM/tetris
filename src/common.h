@@ -2,10 +2,10 @@
 #define TETRIS_COMMON_H
 
 typedef enum {
-    ROTATION_UP,
-    ROTATION_RIGHT,
-    ROTATION_DOWN,
-    ROTATION_LEFT
+    ROTATION_0,
+    ROTATION_90,
+    ROTATION_180,
+    ROTATION_270
 } Rotation;
 
 typedef enum {
@@ -30,5 +30,13 @@ typedef enum {
     PLACEMENT_OUT_OF_BOUNDS,
     PLACEMENT_COLLISION
 } PlacementState;
+
+/**
+ * Generates a random integer between min and max (inclusive).
+ * @param min The minimum value (inclusive).
+ * @param max The maximum value (inclusive).
+ * @returns A random integer between min and max.
+ */
+int getRandomInt(int min, int max);
 
 #endif //TETRIS_COMMON_H

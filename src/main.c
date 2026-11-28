@@ -1,6 +1,6 @@
 #include "game.h"
 
-int main() {
+int main(void) {
     while (true) {
         Game game;
         initGame(&game);

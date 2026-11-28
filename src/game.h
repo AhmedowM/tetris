@@ -3,8 +3,6 @@
 
 #include <stdbool.h>
 
-typedef struct Color Color;
-
 #include "board.h"
 #include "block.h"
 
@@ -34,13 +32,6 @@ void initGame(Game *game);
  * Creates a new random block with a random type and initial position.
  * @returns A new Block instance representing the random block.
  */
-Block createRandomBlock();
-
-/**
- * Maps a BlockColor to its corresponding Color representation.
- * @param color The BlockColor to map.
- * @returns The corresponding Color.
- */
-Color mapBlockColor(BlockColor color);
+Block createRandomBlock(void);
 
 #endif //TETRIS_GAME_H
