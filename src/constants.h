@@ -1,9 +1,11 @@
 #ifndef TETRIS_CONSTANTS_H
 #define TETRIS_CONSTANTS_H
 
-extern const int BOARD_WIDTH;
-extern const int BOARD_HEIGHT;
-extern const int BLOCK_SIZE;
+enum {
+    BOARD_WIDTH  = 10,
+    BOARD_HEIGHT = 20,
+    BLOCK_SIZE   = 4
+};
 
 extern const int LEVEL_UP_SCORE;
 extern const int CLEAR_LINE_SCORE[];

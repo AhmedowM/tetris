@@ -1,14 +1,9 @@
-#include <stdlib.h>
 #include <string.h>
 
 #include "common.h"
 #include "constants.h"
 #include "block.h"
 #include "board.h"
-
-const int BOARD_WIDTH = 10;
-const int BOARD_HEIGHT = 20;
-const int BLOCK_SIZE = 4;
 
 const int LEVEL_UP_SCORE = 1000;
 const int CLEAR_LINE_SCORE[] = {100, 300, 500, 800};
@@ -21,10 +16,6 @@ const int DROP_INTERVAL_MIN = 100; // in milliseconds
 const int DROP_INTERVAL_DECREMENT = 50; // in milliseconds
 
 void updateBlockBox(Block *block) {
-    // Clear the box
-    memset(block->box, 0, sizeof(BlockBox));
-
-    // Define the block shapes for each type and rotation
     static const bool blockShapes[7][4][4][4] = {
         // I_BLOCK
         {
@@ -47,103 +38,130 @@ void updateBlockBox(Block *block) {
         },
         // O_BLOCK
         {
-            {{1, 1},
-             {1, 1}},
-            {{1, 1},
-             {1, 1}},
-            {{1, 1},
-             {1, 1}},
-            {{1, 1},
-             {1, 1}}
+            {{1, 1, 0, 0},
+             {1, 1, 0, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{1, 1, 0, 0},
+             {1, 1, 0, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{1, 1, 0, 0},
+             {1, 1, 0, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{1, 1, 0, 0},
+             {1, 1, 0, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}}
         },
         // T_BLOCK
         {
-            {{0, 1, 0},
-             {1, 1, 1},
-             {0, 0, 0}},
-            {{0, 1},
-             {1, 1},
-             {0, 1}},
-            {{1, 1},
-             {1, 0},
-             {1}},
-            {{1},
-             {1},
-             {1}}
+            {{0, 1, 0, 0},
+             {1, 1, 1, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 1, 0, 0},
+             {0, 1, 1, 0},
+             {0, 1, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 0, 0, 0},
+             {1, 1, 1, 0},
+             {0, 1, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 1, 0, 0},
+             {1, 1, 0, 0},
+             {0, 1, 0, 0},
+             {0, 0, 0, 0}}
         },
         // S_BLOCK
         {
-            {{0, 1},
-             {1}, 
-             {2}},
-            {{2}, 
-             {2}, 
-             {2}},
-            {{2}, 
-             {2}, 
-             {2}},
-            {{2}, 
-             {2}, 
-             {2}}
+            {{0, 1, 1, 0},
+             {1, 1, 0, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 1, 0, 0},
+             {0, 1, 1, 0},
+             {0, 0, 1, 0},
+             {0, 0, 0, 0}},
+            {{0, 0, 0, 0},
+             {0, 1, 1, 0},
+             {1, 1, 0, 0},
+             {0, 0, 0, 0}},
+            {{1, 0, 0, 0},
+             {1, 1, 0, 0},
+             {0, 1, 0, 0},
+             {0, 0, 0, 0}}
         },
         // Z_BLOCK
         {
-            {{1, 1, 0},
-             {0, 1, 1},
-             {0, 0, 0}},
-            {{0, 1},
-             {1, 1},
-             {1, 0}},
-            {{1, 1, 0},
-             {0, 1, 1},
-             {0, 0, 0}},
-            {{0, 1},
-             {1, 1},
-             {1, 0}}
+            {{1, 1, 0, 0},
+             {0, 1, 1, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 0, 1, 0},
+             {0, 1, 1, 0},
+             {0, 1, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 0, 0, 0},
+             {1, 1, 0, 0},
+             {0, 1, 1, 0},
+             {0, 0, 0, 0}},
+            {{0, 1, 0, 0},
+             {1, 1, 0, 0},
+             {1, 0, 0, 0},
+             {0, 0, 0, 0}}
         },
         // J_BLOCK
         {
-            {{1, 0, 0},
-             {1, 1, 1},
-             {0, 0, 0}},
-            {{0, 1},
-             {0, 1},
-             {1, 1}},
-            {{1, 1, 1},
-             {0, 0, 1},
-             {0, 0, 0}},
-            {{1, 1},
-             {1, 0},
-             {1, 0}}
+            {{1, 0, 0, 0},
+             {1, 1, 1, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 1, 1, 0},
+             {0, 1, 0, 0},
+             {0, 1, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 0, 0, 0},
+             {1, 1, 1, 0},
+             {0, 0, 1, 0},
+             {0, 0, 0, 0}},
+            {{0, 1, 0, 0},
+             {0, 1, 0, 0},
+             {1, 1, 0, 0},
+             {0, 0, 0, 0}}
+        },
+        // L_BLOCK
+        {
+            {{0, 0, 1, 0},
+             {1, 1, 1, 0},
+             {0, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{0, 1, 0, 0},
+             {0, 1, 0, 0},
+             {0, 1, 1, 0},
+             {0, 0, 0, 0}},
+            {{0, 0, 0, 0},
+             {1, 1, 1, 0},
+             {1, 0, 0, 0},
+             {0, 0, 0, 0}},
+            {{1, 1, 0, 0},
+             {0, 1, 0, 0},
+             {0, 1, 0, 0},
+             {0, 0, 0, 0}}
         },
     };
-    // Update the block's box based on its type and rotation
+
     memcpy(block->box, blockShapes[block->type][block->rotation], sizeof(BlockBox));
 }
 
 void initBoard(Board *board) {
-    // Allocate memory for the 2D array of cells
-    board->cells = (BoardCell**)malloc(BOARD_HEIGHT * sizeof(BoardCell*));
-    for (int y = 0; y < BOARD_HEIGHT; y++) {
-        board->cells[y] = (BoardCell*)malloc(BOARD_WIDTH * sizeof(BoardCell));
-    }
-
-    for (int y = 0; y < BOARD_HEIGHT; y++) {
-        for (int x = 0; x < BOARD_WIDTH; x++) {
-            board->cells[y][x].occupied = false;
-            board->cells[y][x].color = BLOCK_COLOR_NONE;
-        }
-    }
+    // BLOCK_COLOR_NONE and occupied == false are both zero, so a flat clear is sufficient.
+    memset(board->cells, 0, sizeof(board->cells));
+    memset(&board->currentBlock, 0, sizeof(board->currentBlock));
 }
 
-void freeBoard(Board *board) {
-    for (int y = 0; y < BOARD_HEIGHT; y++) {
-        free(board->cells[y]);
-    }
-    free(board->cells);
-}
-
-PlacementState canPlaceBlock(Board* board, Block* block) {
+PlacementState canPlaceBlock(const Board *board, const Block *block) {
     for (int i = 0; i < BLOCK_SIZE; i++) {
         for (int j = 0; j < BLOCK_SIZE; j++) {
             if (block->box[i][j]) {
@@ -165,11 +183,11 @@ PlacementState canPlaceBlock(Board* board, Block* block) {
     return PLACEMENT_OK;
 }
 
-void placeBlock(Board* board, Block* block) {
+void placeBlock(Board *board, const Block *block) {
     board->currentBlock = *block;
 }
 
-PlacementState tryMoveCurrentBlock(Board* board, Direction direction) {
+PlacementState tryMoveCurrentBlock(Board *board, Direction direction) {
     Block movedBlock = board->currentBlock;
 
     switch (direction) {
@@ -191,7 +209,7 @@ PlacementState tryMoveCurrentBlock(Board* board, Direction direction) {
     return state;
 }
 
-PlacementState tryRotateCurrentBlock(Board* board, bool clockwise) {
+PlacementState tryRotateCurrentBlock(Board *board, bool clockwise) {
     Block rotatedBlock = board->currentBlock;
 
     // Rotate the block
@@ -210,7 +228,7 @@ PlacementState tryRotateCurrentBlock(Board* board, bool clockwise) {
     return state;
 }
 
-void commitCurrentBlock(Board* board) {
+void commitCurrentBlock(Board *board) {
     for (int i = 0; i < BLOCK_SIZE; i++) {
         for (int j = 0; j < BLOCK_SIZE; j++) {
             if (board->currentBlock.box[i][j]) {
@@ -225,5 +243,5 @@ void commitCurrentBlock(Board* board) {
             }
         }
     }
-    board->currentBlock = (Block){0}; // Reset current block after committing
+    memset(&board->currentBlock, 0, sizeof(board->currentBlock)); // Clear current block after committing
 }

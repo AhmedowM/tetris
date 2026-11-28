@@ -2,14 +2,15 @@
 #define TETRIS_BOARD_H
 
 #include "block.h"
+#include "constants.h"
 
 typedef struct {
-    bool occupied;  // Indicates if the cell is occupied by a block
-    BlockColor color;    // The color of the block occupying the cell
+    bool occupied;      // Indicates if the cell is occupied by a block
+    BlockColor color;   // The color of the block occupying the cell
 } BoardCell;
 
 typedef struct {
-    BoardCell **cells;  // 2D array representing the game board
+    BoardCell cells[BOARD_HEIGHT][BOARD_WIDTH];
     Block currentBlock;  // The block currently falling in the game
 } Board;
 
@@ -20,48 +21,42 @@ typedef struct {
 void initBoard(Board *board);
 
 /**
- * Frees the memory allocated for the game board.
- * @param board The game board to free.
- */
-void freeBoard(Board *board);
-
-/**
  * Checks if a block can be placed on the board at its current position and rotation.
  * @param board The game board to check against.
  * @param block The block to check for placement.
  * @returns The state of the placement.
  */
-PlacementState canPlaceBlock(Board* board, Block* block);
+PlacementState canPlaceBlock(const Board *board, const Block *block);
 
 /**
- * Places a block temporarily on the board at its current position and rotation.
+ * Sets the board's current block.
  * @param board The game board to place the block on.
  * @param block The block to place.
  */
-void placeBlock(Board* board, Block* block);
+void placeBlock(Board *board, const Block *block);
 
 /**
-    * Moves the block in the specified direction (left, right, or down).
-    * @param target The block to move.
-    * @param result The block containing the new position and rotation.
-    * @param direction The direction to move the block.
-    * @returns The new placement state after moving.
+ * Moves the current block in the specified direction (left, right, or down).
+ * The move is applied only if the resulting placement is valid.
+ * @param board The game board whose current block is moved.
+ * @param direction The direction to move the block.
+ * @returns The placement state after moving.
  */
-PlacementState tryMoveCurrentBlock(Board* board, Direction direction);
+PlacementState tryMoveCurrentBlock(Board *board, Direction direction);
 
 /**
-    * Rotates the block in the specified direction (left or right).
-    * @param target The block to rotate.
-    * @param result The block containing the new position and rotation.
-    * @param clockwise True to rotate clockwise, false to rotate counter-clockwise.
-    * @returns The new placement state after rotation.
+ * Rotates the current block clockwise or counter-clockwise.
+ * The rotation is applied only if the resulting placement is valid.
+ * @param board The game board whose current block is rotated.
+ * @param clockwise True to rotate clockwise, false to rotate counter-clockwise.
+ * @returns The placement state after rotation.
  */
-PlacementState tryRotateCurrentBlock(Board* board, bool clockwise);
+PlacementState tryRotateCurrentBlock(Board *board, bool clockwise);
 
 /**
-    * Commits the placement of a block to the board.
-    * @param board The game board to commit the block to.
+ * Commits the placement of the current block to the board cells and clears it.
+ * @param board The game board to commit the block to.
  */
-void commitCurrentBlock(Board* board);
+void commitCurrentBlock(Board *board);
 
 #endif //TETRIS_BOARD_H
