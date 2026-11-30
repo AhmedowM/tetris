@@ -144,5 +144,52 @@ int main(void) {
         CHECK_INT(cellsOccupied(&board), 2);
     }
 
+    // clearFullLines: no full lines leaves the board untouched.
+    {
+        initBoard(&board);
+        CHECK_INT(clearFullLines(&board), 0);
+        CHECK_INT(cellsOccupied(&board), 0);
+    }
+
+    // clearFullLines: a single full line is removed and content above shifts down.
+    {
+        initBoard(&board);
+        for (int x = 0; x < BOARD_WIDTH; x++) {
+            board.cells[BOARD_HEIGHT - 1][x].occupied = true;
+        }
+        board.cells[BOARD_HEIGHT - 2][0].occupied = true;
+        board.cells[BOARD_HEIGHT - 2][0].color = BLOCK_COLOR_RED;
+        CHECK_INT(clearFullLines(&board), 1);
+        CHECK(board.cells[BOARD_HEIGHT - 1][0].occupied);
+        CHECK_INT(board.cells[BOARD_HEIGHT - 1][0].color, BLOCK_COLOR_RED);
+        CHECK(!board.cells[BOARD_HEIGHT - 2][0].occupied);
+        CHECK_INT(cellsOccupied(&board), 1);
+    }
+
+    // clearFullLines: two stacked full lines are both removed.
+    {
+        initBoard(&board);
+        for (int x = 0; x < BOARD_WIDTH; x++) {
+            board.cells[BOARD_HEIGHT - 1][x].occupied = true;
+            board.cells[BOARD_HEIGHT - 2][x].occupied = true;
+        }
+        board.cells[BOARD_HEIGHT - 3][0].occupied = true;
+        CHECK_INT(clearFullLines(&board), 2);
+        CHECK(board.cells[BOARD_HEIGHT - 1][0].occupied);
+        CHECK_INT(cellsOccupied(&board), 1);
+    }
+
+    // clearFullLines: four stacked full lines (a tetris) are all removed.
+    {
+        initBoard(&board);
+        for (int y = BOARD_HEIGHT - 4; y < BOARD_HEIGHT; y++) {
+            for (int x = 0; x < BOARD_WIDTH; x++) {
+                board.cells[y][x].occupied = true;
+            }
+        }
+        CHECK_INT(clearFullLines(&board), 4);
+        CHECK_INT(cellsOccupied(&board), 0);
+    }
+
     TEST_REPORT("test_board");
 }

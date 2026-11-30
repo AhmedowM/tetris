@@ -66,7 +66,7 @@ tetris_set_warnings(tetris_core)
 # ---- raylib frontend ----------------------------------------------------------
 
 add_executable(tetris
-    src/raylib_impl.c
+    src/tetris_raylib.c
     src/main.c
 )
 target_link_libraries(tetris PRIVATE tetris_core raylib)

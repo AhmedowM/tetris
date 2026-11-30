@@ -59,4 +59,11 @@ PlacementState tryRotateCurrentBlock(Board *board, bool clockwise);
  */
 void commitCurrentBlock(Board *board);
 
+/**
+ * Clears any full lines from the board and shifts the remaining lines down.
+ * @param board The game board to clear lines from.
+ * @returns The number of lines cleared.
+ */
+int clearFullLines(Board *board);
+
 #endif //TETRIS_BOARD_H

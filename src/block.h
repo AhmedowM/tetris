@@ -40,10 +40,23 @@ typedef struct {
 void updateBlockBox(Block *block);
 
 /**
+ * Returns the number of occupied cells in the block's box.
+ * @param block The block to check.
+ * @returns The count of occupied cells in the block's box.
+ */
+int getBlockCellsCount(const Block *block);
+
+/**
  * Returns the size of the block's bounding box.
  * @param block The block to check.
  * @returns The size of the block's bounding box.
  */
 int getBlockSize(const Block *block);
+
+/**
+ * Creates a new random block with a random type and initial position.
+ * @returns A new Block instance representing the random block.
+ */
+Block createRandomBlock(void);
 
 #endif //TETRIS_BLOCK_H

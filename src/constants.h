@@ -4,7 +4,7 @@
 enum {
     BOARD_WIDTH  = 10,
     BOARD_HEIGHT = 20,
-    BLOCK_SIZE   = 4
+    BLOCK_MAX_SIZE = 4
 };
 
 extern const int LEVEL_UP_SCORE;

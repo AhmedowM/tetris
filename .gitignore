@@ -1,7 +1,8 @@
 build
-build-*
+build*
 .dev
 .cache
+.vscode
 
 *.exe
 *.pdb
