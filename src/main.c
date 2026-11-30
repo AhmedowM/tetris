@@ -4,20 +4,17 @@
 #include "game.h"
 #include "tetris_raylib.h"
 
-#define DBG(x) printf("%s: %d\n", #x, x)
-#define DBGLINE printf("Line: %d\n", __LINE__)
+const double blockMovementInterval = 150; // milliseconds
 
-const int blockMovementInterval = 130; // milliseconds
-
-static inline bool canMoveBlock(int timeElapsed) {
+static inline bool canMoveBlock(double timeElapsed) {
     return timeElapsed >= blockMovementInterval;
 }
 
 int main() {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Tetris");
-    SetTargetFPS(120);
+    // SetTargetFPS(120);
     Game game;
-    int blockMovementTimer = 0;
+    double blockMovementTimer = blockMovementInterval; // Initialize the timer to allow immediate movement
     int fps = 0;
     initGame(&game);
     bool gameRunning = false;
@@ -44,19 +41,23 @@ int main() {
             }
         }
         double deltaTime = GetFrameTime() * 1000; // Convert to milliseconds
-        blockMovementTimer += deltaTime;
         updateGame(&game, deltaTime); // Update game state with elapsed time in milliseconds
+        blockMovementTimer += deltaTime; // Update the movement timer with elapsed time
         if (canMoveBlock(blockMovementTimer)) {
-            blockMovementTimer -= blockMovementInterval; // Reset the timer
+            bool moved = false;
             if (IsKeyDown(KEY_DOWN)) {
                 tryMoveCurrentBlock(&game.board, DIRECTION_DOWN);
+                moved = true;
             }
             if (IsKeyDown(KEY_LEFT)) {
                 tryMoveCurrentBlock(&game.board, DIRECTION_LEFT);
+                moved = true;
             }
             if (IsKeyDown(KEY_RIGHT)) {
                 tryMoveCurrentBlock(&game.board, DIRECTION_RIGHT);
+                moved = true;
             }
+            blockMovementTimer = moved ? 0 : blockMovementTimer; // Reset the timer if a move was made
         }
         if (IsKeyPressed(KEY_UP)) {
             tryRotateCurrentBlock(&game.board, true);

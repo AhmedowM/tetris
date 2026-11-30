@@ -1,26 +1,31 @@
-#ifndef TETRIS_RAYLIB_IMPL_H
-#define TETRIS_RAYLIB_IMPL_H
+#ifndef TETRIS_RAYLIB_H
+#define TETRIS_RAYLIB_H
 
 #include <raylib.h>
 
 #include "constants.h"
 
-static const int WINDOW_HEIGHT = 700;
-static const int WINDOW_WIDTH = 500;
+enum {
+    WINDOW_HEIGHT = 700,
+    WINDOW_WIDTH = 500
+};
 
-static const int BOARD_OFFSET_X = 20;
-static const int BOARD_OFFSET_Y = 20;
+enum {
+    BOARD_OFFSET_X = 20,
+    BOARD_OFFSET_Y = 20
+};
 
-static const int BOARD_HEIGHT_GEOMETRIC_MAX = WINDOW_HEIGHT - 2 * BOARD_OFFSET_Y;
+enum {
+    BOARD_HEIGHT_GEOMETRIC_MAX = (WINDOW_HEIGHT - 2 * BOARD_OFFSET_Y),
+    CELL_SIZE = (BOARD_HEIGHT_GEOMETRIC_MAX / BOARD_HEIGHT),
+    BOARD_WIDTH_GEOMETRIC_MAX = (CELL_SIZE * BOARD_WIDTH),
+    RIGHT_PANEL_WIDTH = (WINDOW_WIDTH - BOARD_OFFSET_X - BOARD_WIDTH_GEOMETRIC_MAX)
+};
 
-static const int CELL_SIZE = BOARD_HEIGHT_GEOMETRIC_MAX / BOARD_HEIGHT;
-
-static const int BOARD_WIDTH_GEOMETRIC_MAX = CELL_SIZE * BOARD_WIDTH;
-
-static const int RIGHT_PANEL_WIDTH = WINDOW_WIDTH - BOARD_OFFSET_X - BOARD_WIDTH_GEOMETRIC_MAX;
-
-static const int CELL_HEIGHT = CELL_SIZE;
-static const int CELL_WIDTH = CELL_SIZE;
+enum {
+    CELL_HEIGHT = CELL_SIZE,
+    CELL_WIDTH = CELL_SIZE
+};
 
 #include "common.h"
 #include "block.h"
@@ -84,4 +89,4 @@ void drawGameOverScreen(const Game *game);
  */
 void drawFPS(int fps, int offsetX, int offsetY);
 
-#endif //TETRIS_RAYLIB_IMPL_H
+#endif //TETRIS_RAYLIB_H

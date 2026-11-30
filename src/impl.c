@@ -15,15 +15,8 @@
 // constants.h implementation and global variables
 // ================================================
 
-const int LEVEL_UP_SCORE = 1000;
 const int CLEAR_LINE_SCORE[BLOCK_MAX_SIZE] = {100, 300, 500, 800};
-
-const int LEVEL_UP_XP_INITIAL = 1000;
 const double LEVEL_UP_XP_MULTIPLIER = 1.2;
-
-const int DROP_INTERVAL_INITIAL = 800; // in milliseconds
-const int DROP_INTERVAL_MIN = 100; // in milliseconds
-const int DROP_INTERVAL_DECREMENT = 50; // in milliseconds
 
 static const bool blockShapes[7][4][4][4] = {
     // I_BLOCK
@@ -168,13 +161,21 @@ static const bool blockShapes[7][4][4][4] = {
 int getRandomInt(int min, int max) {
     static pcg32_random_t rng;
     static bool seeded = false;
+    struct timespec ts;
 
     if (!seeded) {
-        pcg32_srandom_r(&rng, (uint64_t)time(NULL), (uint64_t)(uintptr_t)&rng);
+        timespec_get(&ts, TIME_UTC);
+        pcg32_srandom_r(&rng, (uint64_t)ts.tv_sec ^ (uint64_t)ts.tv_nsec, (uint64_t)(uintptr_t)&rng);
         seeded = true;
     }
 
-    return (int)pcg32_boundedrand_r(&rng, (uint32_t)(max - min + 1)) + min;
+    if (min > max) {
+        int temp = min;
+        min = max;
+        max = temp;
+    }
+
+    return (int)pcg32_boundedrand_r(&rng, ((uint32_t)max - min + 1)) + min;
 }
 
 // ================================================
@@ -381,14 +382,14 @@ void startNewGame(Game *game) {
     game->board.currentBlock = createRandomBlock();
 }
 
-void updateGame(Game *game, int deltaTime) {
+void updateGame(Game *game, double deltaTime) {
     if (game->isGameOver) {
         return;
     }
 
     game->dropTimer += deltaTime;
 
-    if (game->dropTimer >= game->dropInterval) {
+    while (game->dropTimer >= game->dropInterval) {
         PlacementState state = tryMoveCurrentBlock(&game->board, DIRECTION_DOWN);
         if (state == PLACEMENT_COLLISION || state == PLACEMENT_OUT_OF_BOUNDS) {
             addScoreAndXP(game, 0, getBlockCellsCount(&game->board.currentBlock)); // Add score and XP for placing the block
@@ -399,6 +400,8 @@ void updateGame(Game *game, int deltaTime) {
             // Check if the new block can be placed; if not, the game is over
             if (canPlaceBlock(&game->board, &game->board.currentBlock) != PLACEMENT_OK) {
                 game->isGameOver = true;
+                game->dropTimer = 0; // Reset the drop timer to avoid further updates after game over
+                break;
             }
         }
         game->dropTimer -= game->dropInterval; // Reset the drop timer but keep any overflow

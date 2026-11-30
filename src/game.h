@@ -11,8 +11,8 @@ typedef struct {
     int level;
     int levelUpXP;
     int currentXP;
-    int dropInterval;
-    int dropTimer;
+    double dropInterval;
+    double dropTimer;
     int comboCount; // reserved, won't be used in this version
     bool isGameOver;
 } Game;
@@ -41,7 +41,7 @@ void startNewGame(Game *game);
  * @param game The game instance to update.
  * @param deltaTime The time elapsed since the last update (in milliseconds).
  */
-void updateGame(Game *game, int deltaTime);
+void updateGame(Game *game, double deltaTime);
 
 /**
  * Resets the game state to its initial values.

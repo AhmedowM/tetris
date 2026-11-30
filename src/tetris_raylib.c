@@ -63,12 +63,25 @@ void drawGame(const Game *game, int fps) {
 }
 
 void drawMainMenu(void) {
-    DrawText("Tetris", WINDOW_WIDTH / 2 - 50, WINDOW_HEIGHT / 2 - 50, 40, WHITE);
-    DrawText("Press ENTER to start", WINDOW_WIDTH / 2 - 100, WINDOW_HEIGHT / 2, 20, WHITE);
+    int titleWidth = MeasureText("Tetris", 40);
+    int offsetX = (WINDOW_WIDTH - titleWidth) / 2;
+    int offsetY = WINDOW_HEIGHT / 2 - 50;
+    DrawText("Tetris", offsetX, offsetY, 40, WHITE);
+    titleWidth = MeasureText("Press ENTER to start", 20);
+    offsetX = (WINDOW_WIDTH - titleWidth) / 2;
+    DrawText("Press ENTER to start", offsetX, WINDOW_HEIGHT / 2, 20, WHITE);
 }
 
 void drawGameOverScreen(const Game *game) {
-    DrawText("Game Over", WINDOW_WIDTH / 2 - 70, WINDOW_HEIGHT / 2 - 50, 40, WHITE);
-    DrawText(TextFormat("Final Score: %d", game->score), WINDOW_WIDTH / 2 - 80, WINDOW_HEIGHT / 2, 20, WHITE);
-    DrawText("Press R to restart", WINDOW_WIDTH / 2 - 80, WINDOW_HEIGHT / 2 + 30, 20, WHITE);
+    int titleWidth = MeasureText("Game Over", 40);
+    int offsetX = (WINDOW_WIDTH - titleWidth) / 2;
+    int offsetY = WINDOW_HEIGHT / 2 - 50;
+    DrawText("Game Over", offsetX, offsetY, 40, WHITE);
+    const char *finalScoreText = TextFormat("Final Score: %d", game->score);
+    titleWidth = MeasureText(finalScoreText, 20);
+    offsetX = (WINDOW_WIDTH - titleWidth) / 2;
+    DrawText(finalScoreText, offsetX, WINDOW_HEIGHT / 2, 20, WHITE);
+    titleWidth = MeasureText("Press R to restart", 20);
+    offsetX = (WINDOW_WIDTH - titleWidth) / 2;
+    DrawText("Press R to restart", offsetX, WINDOW_HEIGHT / 2 + 30, 20, WHITE);
 }
