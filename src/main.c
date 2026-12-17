@@ -57,7 +57,7 @@ int main() {
                 tryMoveCurrentBlock(&game.board, DIRECTION_RIGHT);
                 moved = true;
             }
-            blockMovementTimer = moved ? 0 : blockMovementTimer; // Reset the timer if a move was made
+            blockMovementTimer = moved ? 0 : blockMovementInterval; // Reset on move, clamp when idle
         }
         if (IsKeyPressed(KEY_UP)) {
             tryRotateCurrentBlock(&game.board, true);

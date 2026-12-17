@@ -243,5 +243,47 @@ int main(void) {
         CHECK_INT(g.board.currentBlock.y, 0);
     }
 
+    // dropCurrentBlock: promotes nextBlock to currentBlock.
+    {
+        Game g;
+        startNewGame(&g);
+        Block expectedNext = g.nextBlock;
+        dropCurrentBlock(&g);
+        CHECK_INT(g.board.currentBlock.type, expectedNext.type);
+        CHECK_INT(g.board.currentBlock.color, expectedNext.color);
+    }
+
+    // holdCurrentBlock: holds I_BLOCK, resets position/rotation, and swaps once per turn.
+    {
+        Game g;
+        startNewGame(&g);
+        Block i = makeBlock(I_BLOCK, ROTATION_90, 1, 10, BLOCK_COLOR_CYAN);
+        placeBlock(&g.board, &i);
+        Block expectedNext = g.nextBlock;
+
+        holdCurrentBlock(&g);
+        CHECK_INT(g.holdBlock.type, I_BLOCK);
+        CHECK_INT(g.holdBlock.color, BLOCK_COLOR_CYAN);
+        CHECK_INT(g.holdBlock.rotation, ROTATION_0);
+        CHECK_INT(g.holdBlock.x, (BOARD_WIDTH / 2) - 2);
+        CHECK_INT(g.holdBlock.y, 0);
+        CHECK_INT(g.board.currentBlock.type, expectedNext.type);
+        CHECK(!g.canHold);
+
+        // Second hold in the same turn is ignored.
+        holdCurrentBlock(&g);
+        CHECK_INT(g.holdBlock.type, I_BLOCK);
+        CHECK_INT(g.board.currentBlock.type, expectedNext.type);
+
+        // After locking a block, holding is allowed again and swaps I_BLOCK back.
+        dropCurrentBlock(&g);
+        CHECK(g.canHold);
+        Block activeBeforeSwap = g.board.currentBlock;
+        holdCurrentBlock(&g);
+        CHECK_INT(g.board.currentBlock.type, I_BLOCK);
+        CHECK_INT(g.board.currentBlock.color, BLOCK_COLOR_CYAN);
+        CHECK_INT(g.holdBlock.type, activeBeforeSwap.type);
+    }
+
     TEST_REPORT("test_game");
 }

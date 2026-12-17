@@ -41,7 +41,7 @@ void drawBlock(const Block *block, int offsetX, int offsetY) {
 
 void drawGhostBlock(const Block *ghostBlock, int offsetX, int offsetY) {
     Color ghostColor = mapBlockColor(ghostBlock->color);
-    ghostColor.a = 100; // Set alpha for transparency
+    ghostColor.a = 75; // Set alpha for transparency
     for (int i = 0; i < BLOCK_MAX_SIZE; i++) {
         for (int j = 0; j < BLOCK_MAX_SIZE; j++) {
             if (ghostBlock->box[i][j]) {
@@ -51,18 +51,60 @@ void drawGhostBlock(const Block *ghostBlock, int offsetX, int offsetY) {
     }
 }
 
+static void drawPreviewBox(const char *title, const Block *block, int offsetX, int offsetY, int boxWidth, int boxHeight) {
+    const int previewCellSize = 24;
+    DrawText(title, offsetX, offsetY, 20, COLOR_TEXT_PRIMARY);
+
+    int boxY = offsetY + 26;
+    DrawRectangle(offsetX, boxY, boxWidth, boxHeight, COLOR_BG_BOARD);
+    DrawRectangleLinesEx((Rectangle){ (float)offsetX, (float)boxY, (float)boxWidth, (float)boxHeight }, 2, COLOR_BOARD_BORDER);
+
+    if (block->color == BLOCK_COLOR_NONE) {
+        return;
+    }
+
+    int minCol = BLOCK_MAX_SIZE, maxCol = -1;
+    int minRow = BLOCK_MAX_SIZE, maxRow = -1;
+    for (int i = 0; i < BLOCK_MAX_SIZE; i++) {
+        for (int j = 0; j < BLOCK_MAX_SIZE; j++) {
+            if (block->box[i][j]) {
+                if (j < minCol) minCol = j;
+                if (j > maxCol) maxCol = j;
+                if (i < minRow) minRow = i;
+                if (i > maxRow) maxRow = i;
+            }
+        }
+    }
+
+    if (maxCol < minCol || maxRow < minRow) {
+        return;
+    }
+
+    int shapeWidth = (maxCol - minCol + 1) * previewCellSize;
+    int shapeHeight = (maxRow - minRow + 1) * previewCellSize;
+    float startX = (float)offsetX + (float)(boxWidth - shapeWidth) * 0.5f;
+    float startY = (float)boxY + (float)(boxHeight - shapeHeight) * 0.5f;
+    Color fillColor = mapBlockColor(block->color);
+
+    for (int i = minRow; i <= maxRow; i++) {
+        for (int j = minCol; j <= maxCol; j++) {
+            if (block->box[i][j]) {
+                float cellX = startX + (float)(j - minCol) * previewCellSize;
+                float cellY = startY + (float)(i - minRow) * previewCellSize;
+                Rectangle cellRect = { cellX, cellY, (float)previewCellSize, (float)previewCellSize };
+                DrawRectangleRec(cellRect, fillColor);
+                DrawRectangleLinesEx(cellRect, 1, COLOR_CELL_BORDER);
+            }
+        }
+    }
+}
+
 void drawNextBlock(const Block *nextBlock, int offsetX, int offsetY) {
-    DrawRectangle(offsetX, offsetY, CELL_WIDTH * 4, CELL_HEIGHT * 4, COLOR_BG_BOARD);
-    DrawRectangleLines(offsetX, offsetY, CELL_WIDTH * 4, CELL_HEIGHT * 4, COLOR_BOARD_BORDER);
-    DrawText("Next:", offsetX + 5, offsetY + 5, 20, COLOR_TEXT_PRIMARY);
-    drawBlock(nextBlock, offsetX, offsetY + 30);
+    drawPreviewBox("Next", nextBlock, offsetX, offsetY, 120, 96);
 }
 
 void drawHoldBlock(const Block *holdBlock, int offsetX, int offsetY) {
-    DrawRectangle(offsetX, offsetY, CELL_WIDTH * 4, CELL_HEIGHT * 4, COLOR_BG_BOARD);
-    DrawRectangleLines(offsetX, offsetY, CELL_WIDTH * 4, CELL_HEIGHT * 4, COLOR_BOARD_BORDER);
-    DrawText("Hold:", offsetX, offsetY, 20, COLOR_TEXT_PRIMARY);
-    drawBlock(holdBlock, offsetX, offsetY + 30);
+    drawPreviewBox("Hold", holdBlock, offsetX, offsetY, 120, 96);
 }
 
 void drawBoard(const Board *board, int offsetX, int offsetY) {
@@ -103,14 +145,15 @@ void drawFPS(int fps, int offsetX, int offsetY) {
 
 void drawGame(const Game *game, int fps) {
     drawBoard(&game->board, BOARD_OFFSET_X, BOARD_OFFSET_Y);
-    drawBlock(&game->board.currentBlock, BOARD_OFFSET_X, BOARD_OFFSET_Y);
     Block ghostBlock = getDroppedBlock(game);
     drawGhostBlock(&ghostBlock, BOARD_OFFSET_X, BOARD_OFFSET_Y);
-    int rightPanelX = WINDOW_WIDTH - RIGHT_PANEL_WIDTH + BOARD_OFFSET_X;
+    drawBlock(&game->board.currentBlock, BOARD_OFFSET_X, BOARD_OFFSET_Y);
+
+    int rightPanelX = BOARD_OFFSET_X + BOARD_WIDTH_GEOMETRIC_MAX + 15;
     drawScoreAndLevel(game, rightPanelX, BOARD_OFFSET_Y);
-    drawFPS(fps, rightPanelX, WINDOW_HEIGHT - 30);
     drawNextBlock(&game->nextBlock, rightPanelX, BOARD_OFFSET_Y + 80);
-    drawHoldBlock(&game->holdBlock, rightPanelX, BOARD_OFFSET_Y + 220);
+    drawHoldBlock(&game->holdBlock, rightPanelX, BOARD_OFFSET_Y + 225);
+    drawFPS(fps, rightPanelX, WINDOW_HEIGHT - 30);
 }
 
 void drawMainMenu(void) {

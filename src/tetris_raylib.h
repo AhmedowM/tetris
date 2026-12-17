@@ -48,6 +48,30 @@ Color mapBlockColor(BlockColor color);
 void drawBlock(const Block *block, int offsetX, int offsetY);
 
 /**
+ * Draws a translucent ghost preview of a block on the screen.
+ * @param ghostBlock The dropped block position to preview.
+ * @param offsetX The x offset to draw the ghost block at.
+ * @param offsetY The y offset to draw the ghost block at.
+ */
+void drawGhostBlock(const Block *ghostBlock, int offsetX, int offsetY);
+
+/**
+ * Draws the next block preview box on the screen.
+ * @param nextBlock The next block to preview.
+ * @param offsetX The x offset to draw the preview box at.
+ * @param offsetY The y offset to draw the preview box at.
+ */
+void drawNextBlock(const Block *nextBlock, int offsetX, int offsetY);
+
+/**
+ * Draws the hold block preview box on the screen.
+ * @param holdBlock The held block to preview.
+ * @param offsetX The x offset to draw the preview box at.
+ * @param offsetY The y offset to draw the preview box at.
+ */
+void drawHoldBlock(const Block *holdBlock, int offsetX, int offsetY);
+
+/**
  * Draws the game board on the screen.
  * @param board The board to draw.
  * @param offsetX The x offset to draw the board at.

@@ -16,6 +16,7 @@ typedef struct {
     double dropInterval;
     double dropTimer;
     int comboCount; // reserved, won't be used in this version
+    bool canHold;
     bool isGameOver;
 } Game;
 
