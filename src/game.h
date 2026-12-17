@@ -7,6 +7,8 @@
 
 typedef struct {
     Board board;
+    Block nextBlock;
+    Block holdBlock;
     int score;
     int level;
     int levelUpXP;
@@ -90,6 +92,12 @@ void addScoreAndXP(Game *game, int linesCleared, int additionalScore);
  * @param game The game instance to drop the current block in.
  */
 void dropCurrentBlock(Game *game);
+
+/**
+ * Holds the current block, allowing the player to swap it with the hold block.
+ * @param game The game instance to hold the current block in.
+ */
+void holdCurrentBlock(Game *game);
 
 /**
  * Returns a copy of the current block where it will be placed after dropping.

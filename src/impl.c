@@ -380,6 +380,8 @@ void initGame(Game *game) {
 void startNewGame(Game *game) {
     initGame(game);
     game->board.currentBlock = createRandomBlock();
+    game->nextBlock = createRandomBlock();
+    game->holdBlock = (Block){0};
 }
 
 void updateGame(Game *game, double deltaTime) {
@@ -394,13 +396,15 @@ void updateGame(Game *game, double deltaTime) {
         if (state == PLACEMENT_COLLISION || state == PLACEMENT_OUT_OF_BOUNDS) {
             addScoreAndXP(game, 0, getBlockCellsCount(&game->board.currentBlock)); // Add score and XP for placing the block
             commitCurrentBlock(&game->board);
-            game->board.currentBlock = createRandomBlock();
+            game->board.currentBlock = game->nextBlock;
+            game->nextBlock = createRandomBlock();
             checkAndUpdateScore(game);
+
+            game->dropTimer = 0;
 
             // Check if the new block can be placed; if not, the game is over
             if (canPlaceBlock(&game->board, &game->board.currentBlock) != PLACEMENT_OK) {
                 game->isGameOver = true;
-                game->dropTimer = 0; // Reset the drop timer to avoid further updates after game over
                 break;
             }
         }
@@ -470,16 +474,42 @@ void dropCurrentBlock(Game *game) {
 }
 
 Block getDroppedBlock(const Game *game) {
-    Board tempBoard;
-    memcpy(&tempBoard, &game->board, sizeof(Board));
-    Block droppedBlock = tempBoard.currentBlock;
-
-    tryDropCurrentBlock(&tempBoard);
-    
-    droppedBlock.x = tempBoard.currentBlock.x;
-    droppedBlock.y = tempBoard.currentBlock.y;
-
+    const Board *board = &game->board;
+    Block droppedBlock = board->currentBlock;
+    while (true) {
+        Block tempBlock = droppedBlock;
+        tempBlock.y++;
+        if (canPlaceBlock(board, &tempBlock) == PLACEMENT_OK) {
+            droppedBlock = tempBlock;
+        } else {
+            break;
+        }
+    }
     return droppedBlock;
+}
+
+void holdCurrentBlock(Game *game) {
+    if (game->isGameOver) {
+        return;
+    }
+
+    Block temp = game->holdBlock;
+    game->holdBlock = game->board.currentBlock;
+
+    if (temp.type == 0) { // If hold block is empty, generate a new current block
+        game->board.currentBlock = game->nextBlock;
+        game->nextBlock = createRandomBlock();
+    } else {
+        game->board.currentBlock = temp;
+    }
+
+    // Reset the drop timer after holding
+    game->dropTimer = 0;
+
+    // Check if the new current block can be placed; if not, the game is over
+    if (canPlaceBlock(&game->board, &game->board.currentBlock) != PLACEMENT_OK) {
+        game->isGameOver = true;
+    }
 }
 
 void checkAndUpdateScore(Game *game) {

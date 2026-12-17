@@ -12,7 +12,7 @@ static inline bool canMoveBlock(double timeElapsed) {
 
 int main() {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Tetris");
-    // SetTargetFPS(120);
+    SetTargetFPS(120);
     Game game;
     double blockMovementTimer = blockMovementInterval; // Initialize the timer to allow immediate movement
     int fps = 0;
@@ -20,7 +20,7 @@ int main() {
     bool gameRunning = false;
     while (!WindowShouldClose()) {
         BeginDrawing();
-        ClearBackground(GRAY);
+        ClearBackground((Color){ 242, 244, 248, 255 });
         if (isGameOver(&game)) {
             if (IsKeyPressed(KEY_R)) {
                 resetGame(&game);
@@ -64,6 +64,9 @@ int main() {
         }
         if (IsKeyPressed(KEY_SPACE)) {
             dropCurrentBlock(&game);
+        }
+        if (IsKeyPressed(KEY_C)) {
+            holdCurrentBlock(&game);
         }
         fps = GetFPS();
         drawGame(&game, fps);
